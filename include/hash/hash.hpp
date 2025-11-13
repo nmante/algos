@@ -19,7 +19,7 @@ public:
 
 	{}
 
-	unsigned int operator() (T k){
+	unsigned int operator() (T k) const {
 		std::hash<T> h;
 		return h(k) % this->mTableSize;
 	}

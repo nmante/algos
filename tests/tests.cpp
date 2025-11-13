@@ -246,3 +246,155 @@ TEST_CASE("TREES - AVLTree"){
 	insert3 = t.insert(3);
 	REQUIRE(insert3 == true);
 }
+
+TEST_CASE("HASH - HashSet"){
+	hash::HashSet<int> set;
+
+	SECTION("Empty set"){
+		REQUIRE(set.empty() == true);
+		REQUIRE(set.size() == 0);
+		REQUIRE(set.contains(5) == false);
+	}
+
+	SECTION("Insert elements"){
+		REQUIRE(set.insert(5) == true);
+		REQUIRE(set.insert(10) == true);
+		REQUIRE(set.insert(15) == true);
+		REQUIRE(set.size() == 3);
+		REQUIRE(set.empty() == false);
+
+		// Inserting duplicate should return false
+		REQUIRE(set.insert(5) == false);
+		REQUIRE(set.size() == 3);
+	}
+
+	SECTION("Contains check"){
+		set.insert(5);
+		set.insert(10);
+		set.insert(15);
+
+		REQUIRE(set.contains(5) == true);
+		REQUIRE(set.contains(10) == true);
+		REQUIRE(set.contains(15) == true);
+		REQUIRE(set.contains(20) == false);
+	}
+
+	SECTION("Remove elements"){
+		set.insert(5);
+		set.insert(10);
+		set.insert(15);
+
+		REQUIRE(set.remove(10) == true);
+		REQUIRE(set.size() == 2);
+		REQUIRE(set.contains(10) == false);
+		REQUIRE(set.contains(5) == true);
+		REQUIRE(set.contains(15) == true);
+
+		// Removing non-existent element should return false
+		REQUIRE(set.remove(20) == false);
+		REQUIRE(set.size() == 2);
+	}
+
+	SECTION("Clear set"){
+		set.insert(5);
+		set.insert(10);
+		set.insert(15);
+
+		set.clear();
+		REQUIRE(set.empty() == true);
+		REQUIRE(set.size() == 0);
+		REQUIRE(set.contains(5) == false);
+	}
+
+	SECTION("String elements"){
+		hash::HashSet<std::string> stringSet;
+		REQUIRE(stringSet.insert("hello") == true);
+		REQUIRE(stringSet.insert("world") == true);
+		REQUIRE(stringSet.insert("test") == true);
+		REQUIRE(stringSet.size() == 3);
+		REQUIRE(stringSet.contains("hello") == true);
+		REQUIRE(stringSet.contains("world") == true);
+		REQUIRE(stringSet.contains("missing") == false);
+	}
+}
+
+TEST_CASE("HASH - HashTree"){
+	hash::HashTree<int> tree;
+
+	SECTION("Empty tree"){
+		REQUIRE(tree.empty() == true);
+		REQUIRE(tree.getRootHash() == "");
+		REQUIRE(tree.verify() == true);
+	}
+
+	SECTION("Build tree with single element"){
+		std::vector<int> values = {42};
+		tree.build(values);
+
+		REQUIRE(tree.empty() == false);
+		REQUIRE(tree.getRootHash() != "");
+		REQUIRE(tree.verify() == true);
+	}
+
+	SECTION("Build tree with multiple elements"){
+		std::vector<int> values = {1, 2, 3, 4};
+		tree.build(values);
+
+		REQUIRE(tree.empty() == false);
+		REQUIRE(tree.getRootHash() != "");
+		REQUIRE(tree.verify() == true);
+	}
+
+	SECTION("Build tree with odd number of elements"){
+		std::vector<int> values = {1, 2, 3, 4, 5};
+		tree.build(values);
+
+		REQUIRE(tree.empty() == false);
+		REQUIRE(tree.getRootHash() != "");
+		REQUIRE(tree.verify() == true);
+	}
+
+	SECTION("Same data produces same root hash"){
+		std::vector<int> values1 = {1, 2, 3, 4};
+		std::vector<int> values2 = {1, 2, 3, 4};
+
+		hash::HashTree<int> tree1, tree2;
+		tree1.build(values1);
+		tree2.build(values2);
+
+		REQUIRE(tree1.getRootHash() == tree2.getRootHash());
+	}
+
+	SECTION("Different data produces different root hash"){
+		std::vector<int> values1 = {1, 2, 3, 4};
+		std::vector<int> values2 = {1, 2, 3, 5};
+
+		hash::HashTree<int> tree1, tree2;
+		tree1.build(values1);
+		tree2.build(values2);
+
+		REQUIRE(tree1.getRootHash() != tree2.getRootHash());
+	}
+
+	SECTION("Build tree with strings"){
+		std::vector<std::string> values = {"apple", "banana", "cherry", "date"};
+		hash::HashTree<std::string> stringTree;
+		stringTree.build(values);
+
+		REQUIRE(stringTree.empty() == false);
+		REQUIRE(stringTree.getRootHash() != "");
+		REQUIRE(stringTree.verify() == true);
+	}
+
+	SECTION("Large tree"){
+		std::vector<int> values;
+		for(int i = 0; i < 100; i++){
+			values.push_back(i);
+		}
+		tree.build(values);
+
+		REQUIRE(tree.empty() == false);
+		REQUIRE(tree.getRootHash() != "");
+		REQUIRE(tree.verify() == true);
+	}
+}
